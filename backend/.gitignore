@@ -1,3 +1,71 @@
-/node_modules
 
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Runtime data
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Uploaded files and media
+uploads/
+public/uploads/
+storage/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+
+# Coverage and testing
+coverage/
+.nyc_output/
+
+# Build output
+dist/
+build/
+
+# Cache
+.cache/
+.parcel-cache/
+.eslintcache
+*.tsbuildinfo
+
+# OS generated files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor and IDE
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Local database files
+*.sqlite
+*.sqlite3
+*.db
+
+# Debug files
+debug/
