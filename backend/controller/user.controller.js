@@ -59,7 +59,7 @@ export const uploadProfile = async (req, res, next) => {
   }
 };
 
-export const updateUserRole = async (req, res) => {
+export const updateUserRole = async (req, res, next) => {
     try {
 
         const { id } = req.params;

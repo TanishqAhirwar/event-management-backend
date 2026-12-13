@@ -1,7 +1,7 @@
 import ApiResponse from "../response/pattern.js";
 import {Event} from "../model/eventModel.js";
 
-export const createEvent = async (req, res) => {
+export const createEvent = async (req, res, next) => {
   try {
     const {
       title,
@@ -18,29 +18,7 @@ export const createEvent = async (req, res) => {
       booking_start,
       max_booking_per_user,
     } = req.body;
-
-    if(
-        !title ||
-        !description ||
-        !location ||
-        !date ||
-        !time ||
-        !available_slots ||
-        !per_slot_price ||
-        !event_category
-    ){
-        return res.status(400).json(
-            new ApiResponse(false, null, "All required fields are mandatory")
-        );
-    }
-
-    const eventDate = new Date(date);
-    
-    if (isNaN(eventDate.getTime())){
-        return res.status(400).json(
-            new ApiResponse(false, null, "Invalid Date")
-        );
-    }
+const eventDate = new Date(date);
 
     if (eventDate.getTime() < Date.now()){
       return res.status(400).json(
@@ -74,12 +52,11 @@ export const createEvent = async (req, res) => {
     return res.status(201).json(new ApiResponse(true, event, "Event created successfully"));
 
   } catch (error) {
-    console.error(error);
-    return res.status(500).json(new ApiResponse(false, null, error.message));
+   next(error);
   }
 }
 
-export const cancelEvent = async (req, res) => {
+export const cancelEvent = async (req, res, next) => {
   try {
 
     const { id } = req.params;
@@ -116,14 +93,12 @@ export const cancelEvent = async (req, res) => {
 
   } catch (error) {
 
-    return res.status(500).json(
-      new ApiResponse(false, null, error.message)
-    );
+   next(error);
 
   }
 };
 
-export const deleteEvent = async (req, res) => {
+export const deleteEvent = async (req, res, next) => {
   try {
 
     const event = await Event.findById(req.params.id);
@@ -150,14 +125,11 @@ export const deleteEvent = async (req, res) => {
 
   } catch (error) {
 
-    return res.status(500).json(
-      new ApiResponse(false, null, error.message)
-    );
-
+   next(error);
   }
 };
 
-export const editEvent = async (req, res) => {
+export const editEvent = async (req, res, next) => {
 
   try {
 
@@ -195,15 +167,13 @@ export const editEvent = async (req, res) => {
 
   } catch (error) {
 
-    return res.status(500).json(
-      new ApiResponse(false, null, error.message)
-    );
+    next(error);
 
   }
 
 };
 
-export const getMyEvents= async(req, res) =>{
+export const getMyEvents= async(req, res, next) =>{
   try {
     const events = await Event.find({
     creator: req.id,
@@ -218,12 +188,11 @@ export const getMyEvents= async(req, res) =>{
 
     return res.json(new ApiResponse(true, events, "success"));
   } catch (error) {
-    console.error(error);
-    return res.json(new ApiResponse(false, null, error.message));
+    next(error);
   }
 }
 
-export const publishEvent = async (req, res) => {
+export const publishEvent = async (req, res, next) => {
   try {
     const event = await Event.findById(req.params.id);
 
@@ -248,22 +217,14 @@ export const publishEvent = async (req, res) => {
     );
 
   } catch (error) {
-    return res.status(500).json(
-      new ApiResponse(false, null, error.message)
-    );
+    next(error);
   }
 };
 
-export const completeEvent = async (req, res) => {
+export const completeEvent = async (req, res, next) => {
   try {
 
     const { id } = req.params;
-
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json(
-        new ApiResponse(false, null, "Invalid Event ID")
-      );
-    }
 
     const event = await Event.findById(id);
 
@@ -338,9 +299,6 @@ export const completeEvent = async (req, res) => {
 
   } catch (error) {
 
-    return res.status(500).json(
-      new ApiResponse(false, null, error.message)
-    );
-
+   next(error);
   }
 };

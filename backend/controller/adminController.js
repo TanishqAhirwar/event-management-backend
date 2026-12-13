@@ -2,7 +2,7 @@ import { User } from "../model/userModel.js";
 import ApiResponse from "../response/pattern.js";
 import { Event } from "../model/eventModel.js";
 
-export const getAllUsers = async (req, res) => {
+export const getAllUsers = async (req, res, next) => {
   try {
     const users = await User.find()
       .select("-password -verificationToken -resetPasswordToken");
@@ -15,19 +15,11 @@ export const getAllUsers = async (req, res) => {
       )
     );
   } catch (error) {
-    console.error("Get All Users Error:", error);
-
-    return res.status(500).json(
-      new ApiResponse(
-        false,
-        null,
-        "Internal Server Error"
-      )
-    );
+    next(error);
   }
 };
 
-export const blockUser = async (req, res) => {
+export const blockUser = async (req, res, next) => {
   try {
     const { userId } = req.params;
 
@@ -65,19 +57,11 @@ export const blockUser = async (req, res) => {
       )
     );
   } catch (error) {
-    console.error("Block User Error:", error);
-
-    return res.status(500).json(
-      new ApiResponse(
-        false,
-        null,
-        error.message
-      )
-    );
+    next(error);
   }
 };
 
-export const deleteUser = async (req, res) => {
+export const deleteUser = async (req, res, next) => {
   try {
     const { userId } = req.params;
 
@@ -113,19 +97,11 @@ export const deleteUser = async (req, res) => {
       )
     );
   } catch (error) {
-    console.error("Delete User Error:", error);
-
-    return res.status(500).json(
-      new ApiResponse(
-        false,
-        null,
-        error.message
-      )
-    );
+    next(error);
   }
 };
 
-export const getAllEvents = async (req, res) => {
+export const getAllEvents = async (req, res, next) => {
   try {
     const events = await Event.find()
       .populate("creator", "fullName email")
@@ -139,14 +115,6 @@ export const getAllEvents = async (req, res) => {
       )
     );
   } catch (error) {
-    console.error("Get All Events Error:", error);
-
-    return res.status(500).json(
-      new ApiResponse(
-        false,
-        null,
-        error.message
-      )
-    );
+    next(error);
   }
 };

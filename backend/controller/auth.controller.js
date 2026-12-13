@@ -3,19 +3,13 @@ import ApiResponse from "../response/pattern.js";
 import { transporter } from "../config/nodemailer.js";
 import { generateTokenPair } from "../services/token.service.js";
 import Bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import  {RefreshToken} from "../model/refreshToken.model.js";
 import { generateAccessToken, generateRefreshToken, hashRefreshToken } from "../services/token.service.js";
 
-export const userRegister = async (req, res) => {
+export const userRegister = async (req, res, next) => {
   const { fullName, email, password } = req.body;
   try {
-    if (!fullName || !email || !password) {
-      return res
-        .status(400)
-        .json(new ApiResponse(false, null, "All Fields are required"));
-    }
 
     const existingUser = await User.findOne({ email });
 
@@ -80,30 +74,14 @@ export const userRegister = async (req, res) => {
         ),
       );
   } catch (error) {
-    console.error(error);
-    return res.status(500).json(new ApiResponse(false, null, error.message));
+    next(error);
   }
 };
 
-export const userLogin = async (req, res) => {
+export const userLogin = async (req, res, next) => {
   const { email, password } = req.body;
 
   try {
-    // ------------------------------------------------------------------------
-    // Validation
-    // ------------------------------------------------------------------------
-
-    if (!email?.trim() || !password?.trim()) {
-      return res
-        .status(400)
-        .json(
-          new ApiResponse(
-            false,
-            null,
-            "All Fields are required"
-          )
-        );
-    }
 
     // ------------------------------------------------------------------------
     // Find User
@@ -209,19 +187,11 @@ export const userLogin = async (req, res) => {
         )
       );
   } catch (error) {
-    console.error("Login Error:", error);
-
-    return res.status(500).json(
-      new ApiResponse(
-        false,
-        null,
-        "Internal Server Error"
-      )
-    );
+    next(error);
   }
 };
 
-export const logOut = async (req, res) => {
+export const logOut = async (req, res, next) => {
   try {
     const refreshToken = req.cookies.refreshToken;
 
@@ -254,21 +224,11 @@ export const logOut = async (req, res) => {
         )
       );
   } catch (error) {
-    console.error("Logout Error:", error);
-
-    return res
-      .status(500)
-      .json(
-        new ApiResponse(
-          false,
-          null,
-          "Internal Server Error"
-        )
-      );
+    next(error);
   }
 };
 
-export const verifyEmail = async (req, res) => {
+export const verifyEmail = async (req, res, next) => {
   try {
     const { token } = req.params;
 
@@ -293,19 +253,13 @@ export const verifyEmail = async (req, res) => {
       .status(200)
       .json(new ApiResponse(true, null, "Email verified successfully"));
   } catch (error) {
-    return res.status(500).json(new ApiResponse(false, null, error.message));
+    next(error);
   }
 };
 
-export const forgotPassword = async (req, res) => {
+export const forgotPassword = async (req, res, next) => {
   try {
     const { email } = req.body;
-
-    if (!email) {
-      return res
-        .status(400)
-        .json(new ApiResponse(false, null, "Email is required"));
-    }
 
     const user = await User.findOne({
       email: email.toLowerCase(),
@@ -366,21 +320,15 @@ export const forgotPassword = async (req, res) => {
         new ApiResponse(true, null, "Password reset link sent successfully."),
       );
   } catch (error) {
-    return res.status(500).json(new ApiResponse(false, null, error.message));
+    next(error);
   }
 };
 
-export const resetPassword = async (req, res) => {
+export const resetPassword = async (req, res, next) => {
   try {
     const { token } = req.params;
 
     const { password } = req.body;
-
-    if (!password) {
-      return res
-        .status(400)
-        .json(new ApiResponse(false, null, "Password is required"));
-    }
 
     const user = await User.findOne({
       resetPasswordToken: token,
@@ -409,11 +357,11 @@ export const resetPassword = async (req, res) => {
       .status(200)
       .json(new ApiResponse(true, null, "Password reset successfully"));
   } catch (error) {
-    return res.status(500).json(new ApiResponse(false, null, error.message));
+    next(error);
   }
 };
 
-export const refreshAccessToken = async (req, res) => {
+export const refreshAccessToken = async (req, res, next) => {
   try {
     // ------------------------------------------------------------------------
     // Get Refresh Token
@@ -517,14 +465,6 @@ const newTokenHash = hashRefreshToken(
         )
       );
   } catch (error) {
-    console.error("Refresh Token Error:", error);
-
-    return res.status(500).json(
-      new ApiResponse(
-        false,
-        null,
-        "Internal Server Error"
-      )
-    );
+    next(error);
   }
 };

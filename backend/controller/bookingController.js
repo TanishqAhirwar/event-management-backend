@@ -1,156 +1,293 @@
-const Event = require("../model/eventModel");
-const bookingModel = require("../model/bookingModel");
-const ApiResponse = require("../response/pattern");
-const { Schema } = require("mongoose");
+import mongoose from "mongoose";
+import crypto from "crypto";
 
-async function getAllBookings(req, res) {
-    try {
-        let bookings = await bookingModel.find({ attendee: req.data._id }).populate("attendee").populate("event");
+import { Event } from "../model/eventModel.js";
+import { Booking } from "../model/bookingModel.js";
 
-        if (!bookings) {
-            return res.json(new ApiResponse(false, null, "Event not found"));
-        }
+import ApiResponse from "../response/pattern.js";
 
-        return res.json(new ApiResponse(true, bookings, "success"));
+const generateBookingId = () => {
+  return `BK-${Date.now()}-${crypto
+    .randomBytes(3)
+    .toString("hex")
+    .toUpperCase()}`;
+};
 
-    } catch (error) {
-        console.error(error);
-        return res.json(new ApiResponse(false, null, error.message));
-    }
+export const bookTicket = async (req, res, next) => {
+  const { eventId, quantity } = req.body;
+
+  const qty = quantity;
+
+ 
+
+  const session = await mongoose.startSession();
+
+  try {
+    let bookingData = null;
+
+    await session.withTransaction(async () => {
+
+      // -----------------------------
+      // Find Event
+      // -----------------------------
+      const event = await Event.findOne(
+        {
+          _id: eventId,
+          status: "Published",
+          isDeleted: false,
+        },
+        null,
+        { session }
+      );
+
+      if (!event) {
+        throw new Error("Event not found");
+      }
+
+      // -----------------------------
+      // Check Event Date
+      // -----------------------------
+      if (event.date < new Date()) {
+        throw new Error("Event has already ended");
+      }
+
+      // -----------------------------
+      // Prevent Duplicate Booking
+      // -----------------------------
+      const existingBooking = await Booking.findOne(
+        {
+          attendee: req.id,
+          event: eventId,
+          bookingStatus: {
+            $ne: "Cancelled",
+          },
+        },
+        null,
+        { session }
+      );
+
+      if (existingBooking) {
+        throw new Error("You have already booked this event");
+      }
+
+      // -----------------------------
+      // Capacity Validation
+      // -----------------------------
+      if (event.available_slots < qty) {
+        throw new Error("Not enough slots available");
+      }
+
+      // -----------------------------
+      // Reserve Slots
+      // -----------------------------
+      const updatedEvent = await Event.findOneAndUpdate(
+  {
+    _id: eventId,
+    available_slots: { $gte: qty },
+  },
+  {
+    $inc: {
+      available_slots: -qty,
+    },
+  },
+  {
+    new: true,
+    session,
+  }
+);
+
+if (!updatedEvent) {
+  throw new Error("Not enough slots available");
 }
 
-async function bookTicket(req, res) {
-    const { event, number_of_book_slots } = req.body;
+      // -----------------------------
+      // Create Booking
+      // -----------------------------
+      const [booking] = await Booking.create(
+        [
+          {
+            bookingId: generateBookingId(),
 
-    try {
+            attendee: req.id,
 
-        let findEvent = await Event.findOne({ _id: event, isCancel: false, isDeleted: false });
+            event: eventId,
 
-        if (!findEvent) {
-            return res.json(new ApiResponse(false, null, "Event not Found or Cancelled"));
-        }
+            quantity: qty,
 
-        let todayTime = Date.now();
-        let startDate = new Date(findEvent.on_booking_start)
-        let eventDate = parseInt(findEvent.date)
+            totalAmount: qty * event.per_slot_price,
 
-        if (todayTime < startDate.getTime()) {
-            return res.json(new ApiResponse(false, null, "Booking Not Start please Have some Patience Start Date Are Cooming Soon"));
-        }
+            bookingStatus: "Confirmed",
+          },
+        ],
+        { session }
+      );
 
-        if (todayTime > eventDate - 1000 * 60 * 48) {
-            return res.json(new ApiResponse(false, null, "Booking date is Expired !"));
-        }
+      bookingData = await Booking.findById(
+        booking._id,
+        null,
+        { session }
+      )
+        .populate(
+          "attendee",
+          "fullName email profilePic"
+        )
+        .populate(
+          "event",
+          "title venue date"
+        );
+    });
 
-        if (!(findEvent.available_slots >= number_of_book_slots)) {
-            return res.json(new ApiResponse(false, null, `only ${findEvent.available_slots} slots are Available`));
-        }
+    return res.status(201).json(
+      new ApiResponse(
+        true,
+        bookingData,
+        "Ticket booked successfully"
+      )
+    );
+  } catch (error) {
+    next(error);
+  } finally {
+    session.endSession();
+  }
+};
 
-        if (number_of_book_slots > 5) {
-            return res.json(new ApiResponse(false, null, "you Have book only maximum 5 slots"));
-        }
+export const getMyBookings = async (req, res, next) => {
+  try {
 
-        let booking = await bookingModel.create({
-            event,
-            receive_amount: parseInt(findEvent.per_slot_price) * parseInt(number_of_book_slots),
-            number_of_book_slots,
-            attendee: req.data._id
-        });
+    const skip = (page - 1) * limit;
 
-        if (!booking) {
-            return res.json(new ApiResponse(false, null, "Booking Failed"));
-        }
+    // -----------------------------
+    // Fetch Bookings
+    // -----------------------------
+    const [bookings, totalBookings] = await Promise.all([
+      Booking.find({
+        attendee: req.id,
+      })
+        .populate(
+          "event",
+          "title venue date available_slots"
+        )
+        .sort({
+          createdAt: -1,
+        })
+        .skip(skip)
+        .limit(limit),
 
-        await Event.findByIdAndUpdate(event, { available_slots: findEvent.available_slots - number_of_book_slots });
+      Booking.countDocuments({
+        attendee: req.id,
+      }),
+    ]);
 
-        let bookDetails = await bookingModel.findById(booking._id).populate("attendee").populate('event')
+    // -----------------------------
+    // Response
+    // -----------------------------
+    return res.status(200).json(
+      new ApiResponse(
+        true,
+        {
+          bookings,
 
-        return res.json(new ApiResponse(true, bookDetails, "ticket book successfully"));
+          pagination: {
+            page,
 
-    } catch (error) {
-        console.error(error);
-        return res.json(new ApiResponse(false, null, error.message));
-    }
-}
+            limit,
 
-async function cancelTicket(req, res) {
-    let { bookId } = req.params;
-    try {
+            totalBookings,
 
-        let ticket = await bookingModel.findOne({ _id: bookId }).populate("event");
+            totalPages: Math.ceil(
+              totalBookings / limit
+            ),
+          },
+        },
+        "Bookings fetched successfully"
+      )
+    );
+  } catch (error) {
+    next(error);
+  }
+};
 
-        if (!ticket) {
-            return res.json(new ApiResponse(false, null, "Ticket not found"));
-        }
-
-        // aaj ka time
-        let todayTime = Date.now()
-        let eventDate = parseInt(ticket.event.date)
-        let daate = new Date(parseInt(ticket.event.date))
-
-        if (todayTime > eventDate - 1000 * 60 * 60 * 48) {
-            return res.json(new ApiResponse(false, null, "You Can Not Cancel ticket " + daate.toDateString()));
-        }
-
-        let cancelTick = await bookingModel.findByIdAndUpdate(bookId, { isCancel: true }, { new: true }).populate("event").populate("attendee");
-
-        if (!cancelTick) {
-            return res.json(new ApiResponse(false, null, "ticket cancelled failed"));
-        }
-
-        await Event.findByIdAndUpdate(ticket.event._id, { available_slots: ticket.event.available_slots + ticket.number_of_book_slots }, { new: true })
-
-        return res.json(new ApiResponse(true, cancelTick, "Ticket Cancelled"));
-
-    } catch (error) {
-        console.error(error);
-        return res.json(new ApiResponse(false, null, error.message));
-    }
-}
-
-async function getAllBookingsOnEvent(req, res) {
+export const getBookingsByEvent = async (req, res, next) => {
+  try {
     const { eventId } = req.params;
-    try {
 
-        let findEvent = await Event.findOne({ _id: eventId, creator: req.data._id });
+    // -----------------------------
+    // Check Event Ownership
+    // -----------------------------
+    const event = await Event.findOne({
+      _id: eventId,
+      creator: req.id,
+      isDeleted: false,
+    });
 
-        if (!findEvent) {
-            return res.json(new ApiResponse(false, null, "Event not found"));
-        }
-
-        let bookings = await bookingModel.find({ event: eventId }).populate("attendee").populate("event");
-
-        if (!bookings) {
-            return res.json(new ApiResponse(false, null, "Event not found"));
-        }
-
-        return res.json(new ApiResponse(true, bookings, "success"));
-
-    } catch (error) {
-        console.error(error);
-        return res.json(new ApiResponse(false, null, error.message));
+    if (!event) {
+      return res.status(404).json(
+        new ApiResponse(
+          false,
+          null,
+          "Event not found"
+        )
+      );
     }
-}
 
+   const { page, limit } = req.query;
 
-async function getAllBookingsOnMyEvent(req, res) {
-    try {
+    const skip = (page - 1) * limit;
 
-        let bookings = await bookingModel.find().populate("attendee").populate("event")
+    // -----------------------------
+    // Fetch Bookings
+    // -----------------------------
+    const [bookings, totalBookings] = await Promise.all([
+      Booking.find({
+        event: eventId,
+      })
+        .populate(
+          "attendee",
+          "fullName email profilePic"
+        )
+        .sort({
+          createdAt: -1,
+        })
+        .skip(skip)
+        .limit(limit),
 
-        if (!bookings) {
-            return res.json(new ApiResponse(false, null, "Event not found"));
-        }
+      Booking.countDocuments({
+        event: eventId,
+      }),
+    ]);
 
+    // -----------------------------
+    // Response
+    // -----------------------------
+    return res.status(200).json(
+      new ApiResponse(
+        true,
+        {
+          event: {
+            _id: event._id,
+            title: event.title,
+            venue: event.venue,
+            date: event.date,
+          },
 
-        let filter = bookings.filter((ele) => ele.event.creator == req.data._id)
+          bookings,
 
-        return res.json(new ApiResponse(true, filter, "success"));
+          pagination: {
+            page,
 
-    } catch (error) {
-        console.error(error);
-        return res.json(new ApiResponse(false, null, error.message));
-    }
-}
+            limit,
 
-module.exports = { getAllBookings, bookTicket, cancelTicket, getAllBookingsOnEvent, getAllBookingsOnMyEvent };
+            totalBookings,
+
+            totalPages: Math.ceil(
+              totalBookings / limit
+            ),
+          },
+        },
+        "Bookings fetched successfully"
+      )
+    );
+  } catch (error) {
+   next(error);
+  }
+};
