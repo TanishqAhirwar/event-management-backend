@@ -27,12 +27,6 @@ export const isAdmin = async (req, res, next) => {
 
     next();
   } catch (error) {
-    return res.status(500).json(
-      new ApiResponse(
-        false,
-        null,
-        error.message
-      )
-    );
+    next(error);
   }
 };
