@@ -1,6 +1,6 @@
-import { User } from "../model/userModel.js";
-import ApiResponse from "../response/pattern.js";
-import { Event } from "../model/eventModel.js";
+import { User } from "../models/user.model.js";
+import ApiResponse from "../responses/api-response.js";
+import { Event } from "../models/event.model.js";
 
 export const getAllUsers = async (req, res, next) => {
   try {

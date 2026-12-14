@@ -1,10 +1,10 @@
 import mongoose from "mongoose";
 import crypto from "crypto";
 
-import { Event } from "../model/eventModel.js";
-import { Booking } from "../model/bookingModel.js";
+import { Event } from "../models/event.model.js";
+import { Booking } from "../models/booking.model.js";
 
-import ApiResponse from "../response/pattern.js";
+import ApiResponse from "../responses/api-response.js";
 
 const generateBookingId = () => {
   return `BK-${Date.now()}-${crypto

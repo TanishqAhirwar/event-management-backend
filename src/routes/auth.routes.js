@@ -8,9 +8,9 @@ import {
   resetPassword,
   forgotPassword,
   refreshAccessToken,
-} from "../controller/auth.controller.js";
+} from "../controllers/auth.controller.js";
 
-import { validate } from "../middleware/validate.js";
+import { validate } from "../middlewares/validate.middleware.js";
 
 import {
   registerSchema,
@@ -18,7 +18,7 @@ import {
   forgotPasswordSchema,
   resetPasswordSchema,
   verifyEmailSchema,
-} from "../validation/auth.validation.js";
+} from "../validations/auth.validation.js";
 
 
 const router = express.Router();

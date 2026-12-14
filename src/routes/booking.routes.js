@@ -1,16 +1,16 @@
 import express from "express";
 
-import { isAuthenticated } from "../middleware/isAuthenticated.js";
-import { isOrganizer } from "../middleware/organizer.middileware.js";
+import { isAuthenticated } from "../middlewares/auth.middleware.js";
+import { isOrganizer } from "../middlewares/organizer.middleware.js";
 
 import {
   bookTicket,
   getMyBookings,
   getBookingsByEvent,
-} from "../controller/bookingController.js";
+} from "../controllers/booking.controller.js";
 
-import { bookingEventSchema, bookTicketSchema, myBookingsSchema } from "../validation/booking.validation.js";
-import { validate } from "../middleware/validate.js";
+import { bookingEventSchema, bookTicketSchema, myBookingsSchema } from "../validations/booking.validation.js";
+import { validate } from "../middlewares/validate.middleware.js";
 
 const router = express.Router();
 

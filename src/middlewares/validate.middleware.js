@@ -1,4 +1,4 @@
-import ApiResponse from "../response/pattern.js";
+import ApiResponse from "../responses/api-response.js";
 
 export const validate = (schema) => {
   return (req, res, next) => {

@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
 
-import { RefreshToken } from "../model/refreshToken.model.js";
+import { RefreshToken } from "../models/refresh-token.model.js";
 
  
 // Access Token Generation                     

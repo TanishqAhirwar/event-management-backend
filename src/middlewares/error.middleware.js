@@ -1,4 +1,4 @@
-import ApiResponse from "../response/pattern.js";
+import ApiResponse from "../responses/api-response.js";
 import logger from "../utils/logger.js";
 
 export const notFoundHandler = (req, res, next) => {

@@ -8,34 +8,34 @@ import {
   cancelEvent,
   completeEvent,
   getMyEvents,
-} from "../controller/event.controller.js";
+} from "../controllers/event.controller.js";
 
 import {
   getEventById,
   searchEvents,
   filterEvents,
   getAllPublishedEvents,
-} from "../controller/eventDiscovery.controller.js";
+} from "../controllers/event-discovery.controller.js";
 
 import {
   getEventByIdSchema,
   searchEventsSchema,
   filterEventsSchema,
   getAllEventsSchema,
-} from "../validation/eventDiscovery.validation.js";
+} from "../validations/event-discovery.validation.js";
 
 import {
   createEventSchema,
   editEventSchema,
   eventIdSchema,
   cancelEventSchema,
-} from "../validation/event.validation.js";
+} from "../validations/event.validation.js";
 
-import { isAuthenticated } from "../middleware/isAuthenticated.js";
-import { isOrganizer } from "../middleware/organizer.middileware.js";
-import { upload } from "../middleware/multer.middileware.js";
+import { isAuthenticated } from "../middlewares/auth.middleware.js";
+import { isOrganizer } from "../middlewares/organizer.middleware.js";
+import { upload } from "../middlewares/multer.middleware.js";
 
-import { validate } from "../middleware/validate.js";
+import { validate } from "../middlewares/validate.middleware.js";
 
 const router = express.Router();
 

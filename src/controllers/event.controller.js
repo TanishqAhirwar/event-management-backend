@@ -1,5 +1,5 @@
-import ApiResponse from "../response/pattern.js";
-import {Event} from "../model/eventModel.js";
+import ApiResponse from "../responses/api-response.js";
+import {Event} from "../models/event.model.js";
 
 export const createEvent = async (req, res, next) => {
   try {

@@ -1,8 +1,8 @@
 import express from "express";
-import { isAuthenticated } from "../middleware/isAuthenticated.js";
-import { isAdmin } from "../middleware/admin.middileware.js";
-import { updateUserRole, uploadProfile } from "../controller/user.controller.js";
-import upload from "../config/multer.js";
+import { isAuthenticated } from "../middlewares/auth.middleware.js";
+import { isAdmin } from "../middlewares/admin.middleware.js";
+import { updateUserRole, uploadProfile } from "../controllers/user.controller.js";
+import upload from "../config/multer.config.js";
 
 const router = express.Router();
 

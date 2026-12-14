@@ -1,4 +1,4 @@
-import cloudinary from "../config/cloudinary.js";
+import cloudinary from "../config/cloudinary.config.js";
 
 export const uploadToCloudinary = (fileBuffer) => {
   return new Promise((resolve, reject) => {

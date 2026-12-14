@@ -1,17 +1,17 @@
 import express from "express";
 
-import { isAuthenticated } from "../middleware/isAuthenticated.js";
-import { isAdmin } from "../middleware/admin.middileware.js";
+import { isAuthenticated } from "../middlewares/auth.middleware.js";
+import { isAdmin } from "../middlewares/admin.middleware.js";
 
 import {
   blockUser,
   deleteUser,
   getAllEvents,
   getAllUsers,
-} from "../controller/adminController.js";
+} from "../controllers/admin.controller.js";
 
-import { validate } from "../middleware/validate.js";
-import { adminUserIdSchema } from "../validation/admin.validation.js";
+import { validate } from "../middlewares/validate.middleware.js"
+import { adminUserIdSchema } from "../validations/admin.validation.js";
 
 const router = express.Router();
 

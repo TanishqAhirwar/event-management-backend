@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import ApiResponse from "../response/pattern.js";
+import ApiResponse from "../responses/api-response.js";
 
 export const isAuthenticated = (req, res, next) => {
   try {

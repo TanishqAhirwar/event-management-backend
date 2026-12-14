@@ -1,6 +1,6 @@
-import {User} from "../model/userModel.js";
-import ApiResponse from "../response/pattern.js";
-import AppError from "../errors/AppError.js";
+import {User} from "../models/user.model.js";
+import ApiResponse from "../responses/api-response.js";
+import AppError from "../errors/app.error.js";
 import {
   uploadToCloudinary,
   deleteFromCloudinary,

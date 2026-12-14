@@ -1,5 +1,5 @@
-import { User } from "../model/userModel.js";
-import ApiResponse from "../response/pattern.js";
+import { User } from "../models/user.model.js";
+import ApiResponse from "../responses/api-response.js";
 
 export const isAdmin = async (req, res, next) => {
   try {

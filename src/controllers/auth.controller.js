@@ -1,10 +1,10 @@
-import { User } from "../model/userModel.js";
-import ApiResponse from "../response/pattern.js";
-import { transporter } from "../config/nodemailer.js";
+import { User } from "../models/user.model.js";
+import ApiResponse from "../responses/api-response.js";
+import { transporter } from "../config/nodemailer.config.js";
 import { generateTokenPair } from "../services/token.service.js";
 import Bcrypt from "bcrypt";
 import crypto from "crypto";
-import  {RefreshToken} from "../model/refreshToken.model.js";
+import  {RefreshToken} from "../models/refresh-token.model.js";
 import { generateAccessToken, generateRefreshToken, hashRefreshToken } from "../services/token.service.js";
 
 export const userRegister = async (req, res, next) => {
