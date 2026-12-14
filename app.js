@@ -12,11 +12,11 @@ import logger from "./src/utils/logger.js";
 import helmet from "helmet";
 import cors from "cors";
 import mongoSanitize from "@exortek/express-mongo-sanitize";
-import { globalRateLimiter } from "./src/middleware/rateLimiter.js";
+import { globalRateLimiter } from "./src/middlewares/rate-limiter.middleware.js";
 import {
   notFoundHandler,
   errorHandler,
-} from "./src/middleware/error.middleware.js";
+} from "./src/middlewares/error.middleware.js";
 
 const app = express();
 
