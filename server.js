@@ -1,7 +1,7 @@
 import "dotenv/config";
 import app from "./app.js";
-import connectDB from "./config/dbConnect.js";
-import logger from "./utils/logger.js";
+import connectDB from "./src/config/dbConnect.js";
+import logger from "./src/utils/logger.js";
 
 const PORT = process.env.PORT || 8000;
 

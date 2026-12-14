@@ -1,20 +1,22 @@
 import express from "express";
 import cookieParser from "cookie-parser";
-import authRoutes from "./routes/auth.routes.js";
-import eventRoutes from "./routes/event.routes.js";
-import userRoutes from "./routes/user.routes.js";
-import bookingRoutes from "./routes/booking.routes.js";
-import adminRoutes from "./routes/admin.routes.js";
+
+import authRoutes from "./src/routes/auth.routes.js";
+import eventRoutes from "./src/routes/event.routes.js";
+import userRoutes from "./src/routes/user.routes.js";
+import bookingRoutes from "./src/routes/booking.routes.js";
+import adminRoutes from "./src/routes/admin.routes.js";
+
 import morgan from "morgan";
-import logger from "./utils/logger.js";
+import logger from "./src/utils/logger.js";
 import helmet from "helmet";
 import cors from "cors";
 import mongoSanitize from "@exortek/express-mongo-sanitize";
-import { globalRateLimiter } from "./middleware/rateLimiter.js";
+import { globalRateLimiter } from "./src/middleware/rateLimiter.js";
 import {
   notFoundHandler,
   errorHandler,
-} from "./middleware/error.middleware.js";
+} from "./src/middleware/error.middleware.js";
 
 const app = express();
 
