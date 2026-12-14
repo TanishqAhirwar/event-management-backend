@@ -27,9 +27,7 @@ export const bookTicket = async (req, res, next) => {
 
     await session.withTransaction(async () => {
 
-      // -----------------------------
       // Find Event
-      // -----------------------------
       const event = await Event.findOne(
         {
           _id: eventId,
@@ -44,16 +42,12 @@ export const bookTicket = async (req, res, next) => {
         throw new Error("Event not found");
       }
 
-      // -----------------------------
       // Check Event Date
-      // -----------------------------
       if (event.date < new Date()) {
         throw new Error("Event has already ended");
       }
 
-      // -----------------------------
       // Prevent Duplicate Booking
-      // -----------------------------
       const existingBooking = await Booking.findOne(
         {
           attendee: req.id,
@@ -70,16 +64,12 @@ export const bookTicket = async (req, res, next) => {
         throw new Error("You have already booked this event");
       }
 
-      // -----------------------------
       // Capacity Validation
-      // -----------------------------
       if (event.available_slots < qty) {
         throw new Error("Not enough slots available");
       }
 
-      // -----------------------------
       // Reserve Slots
-      // -----------------------------
       const updatedEvent = await Event.findOneAndUpdate(
   {
     _id: eventId,
@@ -100,9 +90,7 @@ if (!updatedEvent) {
   throw new Error("Not enough slots available");
 }
 
-      // -----------------------------
       // Create Booking
-      // -----------------------------
       const [booking] = await Booking.create(
         [
           {
@@ -156,9 +144,7 @@ export const getMyBookings = async (req, res, next) => {
 
     const skip = (page - 1) * limit;
 
-    // -----------------------------
     // Fetch Bookings
-    // -----------------------------
     const [bookings, totalBookings] = await Promise.all([
       Booking.find({
         attendee: req.id,
@@ -178,9 +164,7 @@ export const getMyBookings = async (req, res, next) => {
       }),
     ]);
 
-    // -----------------------------
     // Response
-    // -----------------------------
     return res.status(200).json(
       new ApiResponse(
         true,
@@ -211,9 +195,7 @@ export const getBookingsByEvent = async (req, res, next) => {
   try {
     const { eventId } = req.params;
 
-    // -----------------------------
     // Check Event Ownership
-    // -----------------------------
     const event = await Event.findOne({
       _id: eventId,
       creator: req.id,
@@ -233,10 +215,8 @@ export const getBookingsByEvent = async (req, res, next) => {
    const { page, limit } = req.query;
 
     const skip = (page - 1) * limit;
-
-    // -----------------------------
+ 
     // Fetch Bookings
-    // -----------------------------
     const [bookings, totalBookings] = await Promise.all([
       Booking.find({
         event: eventId,
@@ -256,9 +236,8 @@ export const getBookingsByEvent = async (req, res, next) => {
       }),
     ]);
 
-    // -----------------------------
+
     // Response
-    // -----------------------------
     return res.status(200).json(
       new ApiResponse(
         true,

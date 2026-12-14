@@ -3,10 +3,8 @@ import jwt from "jsonwebtoken";
 
 import { RefreshToken } from "../model/refreshToken.model.js";
 
-/* -------------------------------------------------------------------------- */
-/*                         Access Token Generation                            */
-/* -------------------------------------------------------------------------- */
-
+ 
+// Access Token Generation                     
 export const generateAccessToken = (userId) => {
   return jwt.sign(
     {
@@ -19,18 +17,14 @@ export const generateAccessToken = (userId) => {
   );
 };
 
-/* -------------------------------------------------------------------------- */
-/*                        Refresh Token Generation                            */
-/* -------------------------------------------------------------------------- */
 
+// Refresh Token Generation                            
 export const generateRefreshToken = () => {
   return crypto.randomBytes(64).toString("hex");
 };
 
-/* -------------------------------------------------------------------------- */
-/*                         Refresh Token Hashing                              */
-/* -------------------------------------------------------------------------- */
-
+ 
+// Refresh Token Hashing                              
 export const hashRefreshToken = (token) => {
   return crypto
     .createHash("sha256")
@@ -38,10 +32,8 @@ export const hashRefreshToken = (token) => {
     .digest("hex");
 };
 
-/* -------------------------------------------------------------------------- */
-/*                    Save Refresh Token In Database                          */
-/* -------------------------------------------------------------------------- */
 
+// Save Refresh Token In Database                          
 export const saveRefreshToken = async (userId, refreshToken) => {
   const tokenHash = hashRefreshToken(refreshToken);
 
@@ -58,10 +50,7 @@ export const saveRefreshToken = async (userId, refreshToken) => {
   return refreshToken;
 };
 
-/* -------------------------------------------------------------------------- */
-/*                           Generate Token Pair                               */
-/* -------------------------------------------------------------------------- */
-
+// Generate Token Pair                               
 export const generateTokenPair = async (userId) => {
   const accessToken = generateAccessToken(userId);
 

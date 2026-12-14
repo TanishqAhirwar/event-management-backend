@@ -39,9 +39,7 @@ import { validate } from "../middleware/validate.js";
 
 const router = express.Router();
 
-// ===========================
 // Organizer Routes
-// ===========================
 
 // Create Event
 router.post(
@@ -107,10 +105,8 @@ router.patch(
   completeEvent
 );
 
-// ===========================
-// Public Discovery Routes
-// ===========================
 
+// Public Discovery Routes
 router.get(
   "/search",
   validate(searchEventsSchema),

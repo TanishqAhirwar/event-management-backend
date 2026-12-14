@@ -83,10 +83,7 @@ export const userLogin = async (req, res, next) => {
 
   try {
 
-    // ------------------------------------------------------------------------
     // Find User
-    // ------------------------------------------------------------------------
-
     const user = await User.findOne({
       email: email.toLowerCase().trim(),
     });
@@ -103,10 +100,7 @@ export const userLogin = async (req, res, next) => {
         );
     }
 
-    // ------------------------------------------------------------------------
     // Compare Password
-    // ------------------------------------------------------------------------
-
     const isMatch = await Bcrypt.compare(
       password,
       user.password
@@ -124,10 +118,7 @@ export const userLogin = async (req, res, next) => {
         );
     }
 
-    // ------------------------------------------------------------------------
     // Email Verification
-    // ------------------------------------------------------------------------
-
     if (!user.isVerified) {
       return res.status(403).json(
         new ApiResponse(
@@ -138,17 +129,11 @@ export const userLogin = async (req, res, next) => {
       );
     }
 
-    // ------------------------------------------------------------------------
     // Generate Access + Refresh Token
-    // ------------------------------------------------------------------------
-
     const { accessToken, refreshToken } =
       await generateTokenPair(user._id);
 
-    // ------------------------------------------------------------------------
     // User Response
-    // ------------------------------------------------------------------------
-
     const userResponse = {
       _id: user._id,
       fullName: user.fullName,
@@ -156,10 +141,8 @@ export const userLogin = async (req, res, next) => {
       role: user.role,
     };
 
-    // ------------------------------------------------------------------------
+ 
     // Send Response
-    // ------------------------------------------------------------------------
-
     return res
       .status(200)
 
@@ -265,9 +248,7 @@ export const forgotPassword = async (req, res, next) => {
       email: email.toLowerCase(),
     });
 
-    // Security reason:
-    // Email exist kare ya na kare,
-    // same response dena better hota hai.
+    // Return a generic response to prevent email enumeration.
 
     if (!user) {
       return res
@@ -363,10 +344,8 @@ export const resetPassword = async (req, res, next) => {
 
 export const refreshAccessToken = async (req, res, next) => {
   try {
-    // ------------------------------------------------------------------------
-    // Get Refresh Token
-    // ------------------------------------------------------------------------
 
+    // Get Refresh Token
     const refreshToken = req.cookies.refreshToken;
 
     if (!refreshToken) {
@@ -379,16 +358,10 @@ export const refreshAccessToken = async (req, res, next) => {
       );
     }
 
-    // ------------------------------------------------------------------------
     // Hash Incoming Refresh Token
-    // ------------------------------------------------------------------------
-
    const tokenHash = hashRefreshToken(refreshToken);
 
-    // ------------------------------------------------------------------------
     // Find Valid Refresh Token
-    // ------------------------------------------------------------------------
-
     const storedToken = await RefreshToken.findOne({
       tokenHash,
       expiresAt: {
@@ -406,28 +379,22 @@ export const refreshAccessToken = async (req, res, next) => {
       );
     }
 
-    // ------------------------------------------------------------------------
     // Generate New Token Pair
-    // ------------------------------------------------------------------------
-
     const newAccessToken = generateAccessToken(
       storedToken.user
     );
 
     const newRefreshToken = generateRefreshToken();
 
-const newTokenHash = hashRefreshToken(
-  newRefreshToken
-);
+    const newTokenHash = hashRefreshToken(
+      newRefreshToken
+    );
 
     const newExpiresAt = new Date(
       Date.now() + 7 * 24 * 60 * 60 * 1000
     );
 
-    // ------------------------------------------------------------------------
     // Rotate Refresh Token
-    // ------------------------------------------------------------------------
-
     await RefreshToken.findByIdAndUpdate(
       storedToken._id,
       {
@@ -436,10 +403,7 @@ const newTokenHash = hashRefreshToken(
       }
     );
 
-    // ------------------------------------------------------------------------
     // Set New Cookies
-    // ------------------------------------------------------------------------
-
     return res
       .status(200)
 

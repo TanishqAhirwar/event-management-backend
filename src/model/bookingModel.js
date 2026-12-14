@@ -53,9 +53,8 @@ const bookingSchema = new mongoose.Schema(
   }
 );
 
-/* -------------------------------------------------------------------------- */
-/*                                  Indexes                                   */
-/* -------------------------------------------------------------------------- */
+ 
+//Indexes                                   
 
 // Fast search for user's bookings
 bookingSchema.index({ attendee: 1 });
